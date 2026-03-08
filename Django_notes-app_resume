@@ -1,0 +1,192 @@
+🧱 Final Architecture (What recruiters love)
+Developer Push Code
+        ↓
+GitHub
+        ↓
+GitHub Actions (CI/CD)
+        ↓
+Build Docker Image
+        ↓
+Push to DockerHub
+        ↓
+EC2 Server
+        ↓
+Docker Compose Pull Image
+        ↓
+Nginx → Gunicorn → Django → MySQL
+
+Now let’s implement it step by step.
+
+1️⃣ Push Your Project to GitHub
+
+Create repo:
+
+django-notes-devops
+
+Then push:
+
+git init
+git add .
+git commit -m "initial commit"
+git branch -M main
+git remote add origin https://github.com/YOURNAME/django-notes-devops.git
+git push -u origin main
+2️⃣ Create DockerHub Repository
+
+Go to DockerHub.
+
+Create repo:
+
+django-notes-app
+
+Example image name:
+
+dockerhubusername/django-notes-app
+3️⃣ Create GitHub Actions CI/CD
+
+Create folder:
+
+.github/workflows
+
+Create file:
+
+docker.yml
+
+Add this:
+
+name: Build and Push Docker Image
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Login to DockerHub
+      uses: docker/login-action@v2
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    - name: Build Docker Image
+      run: docker build -t ${{ secrets.DOCKER_USERNAME }}/django-notes-app .
+
+    - name: Push Image to DockerHub
+      run: docker push ${{ secrets.DOCKER_USERNAME }}/django-notes-app
+4️⃣ Add GitHub Secrets
+
+Go to:
+
+Repo → Settings → Secrets → Actions
+
+Add:
+
+DOCKER_USERNAME
+DOCKER_PASSWORD
+5️⃣ Update docker-compose.yml for Production
+
+Instead of building locally:
+
+Change this:
+
+django_app:
+  build: .
+
+To:
+
+django_app:
+  image: dockerhubusername/django-notes-app:latest
+
+Now server pulls image automatically.
+
+6️⃣ Deploy Using DockerHub Image
+
+On EC2:
+
+docker compose down
+docker compose pull
+docker compose up -d
+
+Now deployment becomes very fast.
+
+7️⃣ Add Restart Policy
+
+Improve reliability:
+
+restart: always
+
+Example:
+
+nginx:
+  restart: always
+8️⃣ Disable Debug Mode
+
+In settings.py:
+
+DEBUG = False
+ALLOWED_HOSTS = ["EC2-PUBLIC-IP"]
+9️⃣ Add .dockerignore (Important)
+
+Create:
+
+.dockerignore
+
+Add:
+
+.git
+__pycache__
+*.pyc
+.env
+node_modules
+🔟 Add Health Check
+
+Example for Django:
+
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8000"]
+  interval: 30s
+  timeout: 10s
+  retries: 3
+🏆 Now Your Project Shows These Skills
+
+Your resume will include:
+
+✔ Docker
+✔ Docker Compose
+✔ Nginx Reverse Proxy
+✔ Gunicorn
+✔ Django
+✔ MySQL
+✔ AWS EC2 Deployment
+✔ CI/CD Pipeline
+✔ DockerHub Registry
+✔ Environment Variables
+
+That’s excellent for DevOps / Cloud roles.
+
+💼 Resume Description
+
+Example:
+
+Containerized Django Application with CI/CD
+
+Built a containerized Django application using Docker and Docker Compose
+
+Configured Nginx reverse proxy with Gunicorn for production deployment
+
+Integrated MySQL database container with persistent volumes
+
+Implemented CI/CD pipeline using GitHub Actions to build and push Docker images
+
+Deployed application on AWS EC2 with automated container orchestration
+
+Used DockerHub as container registry for deployment
