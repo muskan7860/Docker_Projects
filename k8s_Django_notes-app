@@ -1,0 +1,195 @@
+🚀 Final Architecture (Kubernetes)
+Internet
+   ↓
+AWS LoadBalancer
+   ↓
+Kubernetes Ingress
+   ↓
+Nginx Pod
+   ↓
+Django Pod (Gunicorn)
+   ↓
+MySQL Pod
+
+Kubernetes will manage:
+
+scaling
+
+self-healing
+
+rolling updates
+
+service discovery
+
+1️⃣ Install Required Tools
+
+On your machine or EC2:
+
+Install:
+
+kubectl
+curl -LO "https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)/bin/linux/amd64/kubectl"
+chmod +x kubectl
+sudo mv kubectl /usr/local/bin/
+eksctl
+curl --silent --location "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_Linux_amd64.tar.gz" | tar xz
+sudo mv eksctl /usr/local/bin
+2️⃣ Create EKS Cluster
+eksctl create cluster \
+--name django-cluster \
+--region ap-south-1
+
+This takes about 15 minutes.
+
+It automatically creates:
+
+VPC
+
+worker nodes
+
+networking
+
+IAM roles
+
+3️⃣ Verify Cluster
+
+Run:
+
+kubectl get nodes
+
+Expected:
+
+ip-192-168-xx-xx   Ready
+4️⃣ Create Kubernetes Deployment
+
+Create file:
+
+django-deployment.yaml
+
+Example:
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: django-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: django
+  template:
+    metadata:
+      labels:
+        app: django
+    spec:
+      containers:
+      - name: django
+        image: dockerhubusername/django-notes-app:latest
+        ports:
+        - containerPort: 8000
+
+Apply:
+
+kubectl apply -f django-deployment.yaml
+5️⃣ Create Service
+
+Create:
+
+django-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: django-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: django
+  ports:
+  - port: 80
+    targetPort: 8000
+
+Apply:
+
+kubectl apply -f django-service.yaml
+6️⃣ Get Public URL
+
+Run:
+
+kubectl get svc
+
+You will see:
+
+EXTERNAL-IP
+
+Example:
+
+a1b2c3d4.ap-south-1.elb.amazonaws.com
+
+Open in browser:
+
+http://external-ip
+
+Your Django app is now running on Kubernetes.
+
+🎉 What You Just Achieved
+
+Your project now demonstrates:
+
+✔ Docker
+✔ Docker Compose
+✔ Nginx Reverse Proxy
+✔ Django + Gunicorn
+✔ MySQL
+✔ AWS EC2
+✔ CI/CD (GitHub Actions)
+✔ DockerHub
+✔ Kubernetes Deployment
+✔ AWS EKS
+
+That’s a complete DevOps stack.
+
+💼 Resume Description (Strong Version)
+
+Cloud Native Django Application Deployment
+
+Containerized Django application using Docker and Docker Compose
+
+Implemented Nginx reverse proxy with Gunicorn
+
+Deployed application on AWS EC2 infrastructure
+
+Built CI/CD pipeline with GitHub Actions to automate Docker builds
+
+Published container images to DockerHub
+
+Deployed application to Kubernetes (AWS EKS) with Deployment and Service objects
+
+Configured LoadBalancer service for external access
+
+⭐ Project Strength (Recruiter View)
+Skill	Level
+Docker	✅
+AWS	✅
+CI/CD	✅
+Container orchestration	✅
+Cloud native	✅
+
+This is very impressive for a junior DevOps / Cloud engineer.
+
+🔥 One More Small Upgrade (Optional but Powerful)
+
+Add:
+
+Terraform to create the EKS cluster
+
+Then your stack becomes:
+
+Terraform
+   ↓
+AWS EKS
+   ↓
+Kubernetes
+   ↓
+Dockerized Django App
+
+That’s almost senior-level DevOps portfolio.
